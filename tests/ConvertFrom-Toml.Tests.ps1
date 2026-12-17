@@ -5,7 +5,25 @@ Describe "ConvertFrom-Toml" {
         $actual = ConvertFrom-Toml -InputObject 'foo' -ErrorAction SilentlyContinue -ErrorVariable err
         $actual | Should -BeNullOrEmpty
         $err.Count | Should -Be 1
-        [string]$err[0] | Should -BeLike '*Expected ``=`` after key*'
+        [string]$err[0] | Should -BeLike '*Expecting ``=`` after a key instead of*'
+    }
+
+    It "Fails on <Scenario>" -TestCases @(
+        @{
+            Scenario = 'duplicate keys'
+            Raw = "name = 'Tom'`nname = 'Pradyun'"
+        }
+        @{
+            Scenario = 'a table defined twice'
+            Raw = "[a]`nb = 1`n`n[a]`nc = 2"
+        }
+    ) {
+        param($Scenario, $Raw)
+
+        $actual = ConvertFrom-Toml -InputObject $Raw -ErrorAction SilentlyContinue -ErrorVariable err
+        $actual | Should -BeNullOrEmpty
+        $err.Count | Should -Be 1
+        [string]$err[0] | Should -BeLike '*is already defined*'
     }
 
     It "Converts multiple input values into 1 toml object" {

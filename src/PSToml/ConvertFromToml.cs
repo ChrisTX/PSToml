@@ -5,6 +5,8 @@ using System.Management.Automation;
 using System.Text;
 using Tomlyn;
 using Tomlyn.Model;
+using Tomlyn.Parsing;
+using Tomlyn.Syntax;
 
 namespace PSToml;
 
@@ -37,6 +39,16 @@ public sealed class ConvertFromTomlCommand : PSCmdlet
         TomlTable table;
         try
         {
+            // The serializer doesn't validate the document like the parser
+            // does, it accepts duplicate keys and tables defined twice for
+            // example. Validate it first so invalid TOML is still rejected
+            // like Tomlyn 0.x's Toml.ToModel did.
+            DocumentSyntax document = SyntaxParser.Parse(toml);
+            if (document.HasErrors)
+            {
+                throw new TomlException(document.Diagnostics);
+            }
+
             table = TomlSerializer.Deserialize<TomlTable>(toml)!;
         }
         catch (Exception e)
