@@ -104,12 +104,24 @@ Violets are blue"""
         @{
             Scenario = 'Local'
             Raw = '1979-05-27T00:32:00.999999'
-            Expected = "1979-05-27T00:32:00.9999990$([DateTimeOffset]::Now.ToString('zzz'))"
+            Expected = "1979-05-27T00:32:00.9999990$(([DateTimeOffset][DateTime]'1979-05-27T00:32:00').ToString('zzz'))"
+        }
+        @{
+            # The offsets of the local timezone at the date, which differ with
+            # daylight saving time
+            Scenario = 'Local summer'
+            Raw = '1987-07-05T17:45:00'
+            Expected = "1987-07-05T17:45:00.0000000$(([DateTimeOffset][DateTime]'1987-07-05T17:45:00').ToString('zzz'))"
+        }
+        @{
+            Scenario = 'Local winter'
+            Raw = '1987-12-21T10:32:00'
+            Expected = "1987-12-21T10:32:00.0000000$(([DateTimeOffset][DateTime]'1987-12-21T10:32:00').ToString('zzz'))"
         }
         @{
             Scenario = 'Date Only'
             Raw = '1979-05-27'
-            Expected = "1979-05-27T00:00:00.0000000$([DateTimeOffset]::Now.ToString('zzz'))"
+            Expected = "1979-05-27T00:00:00.0000000$(([DateTimeOffset][DateTime]'1979-05-27').ToString('zzz'))"
         }
         @{
             Scenario = 'Time Only'

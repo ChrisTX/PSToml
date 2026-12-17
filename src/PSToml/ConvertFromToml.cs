@@ -123,9 +123,13 @@ public sealed class ConvertFromTomlCommand : PSCmdlet
             dt.Kind == TomlDateTimeKind.LocalDate ||
             dt.Kind == TomlDateTimeKind.LocalTime
         ) {
-            // Convert from UTC to local time, preserving the date/time components
-            var localOffset = DateTimeOffset.Now.Offset;
-            return new DateTimeOffset(dt.DateTime.DateTime, localOffset);
+            // Convert from UTC to local time, preserving the date/time
+            // components. The offset is the one of the local timezone at that
+            // date and time, not the current one, which differs across
+            // daylight saving time.
+            DateTime localDateTime = dt.DateTime.DateTime;
+            TimeSpan localOffset = TimeZoneInfo.Local.GetUtcOffset(localDateTime);
+            return new DateTimeOffset(localDateTime, localOffset);
         }
 
         return dt.DateTime;
