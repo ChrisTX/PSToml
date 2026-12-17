@@ -140,10 +140,48 @@ internal sealed class TomlConverter
             TomlArray a = new();
             foreach (object v in results)
             {
-                a.Add(v);
+                a.Add(ToInline(v));
             }
 
             return a;
+        }
+    }
+
+    // TOML can only write the values of an array inline: tables as inline
+    // tables, arrays of tables as arrays of inline tables, also nested ones.
+    private static object ToInline(object value)
+    {
+        switch (value)
+        {
+            case TomlTable table:
+                TomlTable inlineTable = new(inline: true);
+                foreach (KeyValuePair<string, object> entry in table)
+                {
+                    inlineTable.Add(entry.Key, ToInline(entry.Value));
+                }
+
+                return inlineTable;
+
+            case TomlTableArray tableArray:
+                TomlArray inlineTableArray = new();
+                foreach (TomlTable entry in tableArray)
+                {
+                    inlineTableArray.Add(ToInline(entry));
+                }
+
+                return inlineTableArray;
+
+            case TomlArray array:
+                TomlArray inlineArray = new();
+                foreach (object? entry in array)
+                {
+                    inlineArray.Add(entry is null ? null : ToInline(entry));
+                }
+
+                return inlineArray;
+
+            default:
+                return value;
         }
     }
 

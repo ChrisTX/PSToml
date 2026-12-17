@@ -138,6 +138,29 @@ bar = []
 '@
     }
 
+    It "Converts arrays of tables inside arrays - <Scenario>" -TestCases @(
+        @{
+            Scenario = 'Array of tables'
+            Value = @(, @([Ordered]@{ one = 1 }))
+            Expected = 'foo = [[{one = 1}]]'
+        }
+        @{
+            Scenario = 'Mixed values'
+            Value = @(@([Ordered]@{ one = 1 }, [Ordered]@{ two = 2 }), 1)
+            Expected = 'foo = [[{one = 1}, {two = 2}], 1]'
+        }
+        @{
+            Scenario = 'Array of tables in a table'
+            Value = @(1, [Ordered]@{ bar = @([Ordered]@{ x = 1 }) })
+            Expected = 'foo = [1, {bar = [{x = 1}]}]'
+        }
+    ) {
+        param($Scenario, $Value, $Expected)
+
+        $actual = ConvertTo-Toml -InputObject ([Ordered]@{ foo = $Value }) -Depth 5
+        $actual | Should -Be "$Expected`n"
+    }
+
     It "Emits warning when exceeding -Depth" {
         $specialString = [PSCUstomObject]@{} | Add-Member -MemberType ScriptMethod -Name ToString -Value { 'Special' } -Force -PassThru
         $actual = @{
