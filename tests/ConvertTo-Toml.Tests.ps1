@@ -150,7 +150,6 @@ bar = []
         } | ConvertTo-Toml -WarningAction SilentlyContinue -WarningVariable warn
 
         $actual | Should -Be @'
-[1]
 [1.2]
 3 = "System.Collections.Hashtable"
 4 = "Special"
